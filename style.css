@@ -385,3 +385,14 @@ body.manual .hero.motion-active .orbit,
 body.manual .card.motion-active .t-pulse,
 body.manual .card.motion-active .t-dash,
 body.manual .card.motion-active .t-ring{animation-play-state:paused}
+
+
+
+/* GSAP live-build: controls remain available after an explicit skip. */
+html.motion-ready .hud{display:flex!important}
+.hud button[hidden]{display:none!important}
+html.instant .mega text{stroke-dashoffset:0;animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  html.motion-ready .hud{display:none!important}
+  html.instant [data-item]{animation:none!important;transition:none!important}
+}
