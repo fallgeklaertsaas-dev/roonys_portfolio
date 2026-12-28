@@ -396,3 +396,7 @@ html.instant .mega text{stroke-dashoffset:0;animation:none!important}
   html.motion-ready .hud{display:none!important}
   html.instant [data-item]{animation:none!important;transition:none!important}
 }
+
+/* Motion V2 */
+.wire.svg-wire{border:0;box-shadow:none}.wire.svg-wire svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.wire.svg-wire rect{fill:none;stroke:var(--sel);stroke-width:1.2;vector-effect:non-scaling-stroke}.hud #icoPlay{display:grid;place-items:center}.hud #icoPlay svg{display:block}.card .thumb svg{will-change:transform}.hud button{flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.card .thumb svg{will-change:auto}}

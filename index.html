@@ -17,7 +17,7 @@
 <script>
 (()=>{document.documentElement.classList.add('js','locked');window.__portfolioFailsafe=setTimeout(()=>{document.documentElement.classList.remove('locked','build-mode');document.documentElement.classList.add('instant');document.querySelectorAll('[data-item]').forEach(el=>el.classList.add('built'));document.getElementById('boot')?.classList.add('off');document.getElementById('stage')?.setAttribute('hidden','');},6500)})();
 </script>
-<link rel="stylesheet" href="style.css?v=20261228-gsap1">
+<link rel="stylesheet" href="style.css?v=20261229-motion2">
 <script type="application/ld+json">{
   "@context":"https://schema.org",
   "@type":"Person",
@@ -286,7 +286,8 @@
 </dialog>
 
 <script src="vendor/gsap.min.js?v=3.13.0"></script>
-<script src="app.js?v=20261228-gsap1"></script>
+<script src="vendor/gsap-plugins.min.js?v=3.13.0"></script>
+<script src="app.js?v=20261229-motion2"></script>
 </body>
 </html>
 
