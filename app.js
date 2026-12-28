@@ -95,7 +95,13 @@ function setProgress(){
   if(buildDone>0&&window.__portfolioFailsafe){clearTimeout(window.__portfolioFailsafe);window.__portfolioFailsafe=null}
 }
 function updatePlayIcon(){
-  icoPlay.textContent=!started?'▶':finished?'↻':paused?'▶':'❚❚';
+  const glyph=!started||paused?'play':finished?'replay':'pause';
+  if(motionExtras()&&plugins.MorphSVGPlugin){
+    const paths={play:'M6 4 L19 12 L6 20 Z',pause:'M6 4 H10 V20 H6 Z M14 4 H18 V20 H14 Z',replay:'M20 8 V3 L16 7 A8 8 0 1 0 20 16 L17 15 A5 5 0 1 1 15 9 Z'};
+    let path=icoPlay.querySelector('path');
+    if(!path){icoPlay.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="'+paths[glyph]+'"/></svg>';path=icoPlay.querySelector('path')}
+    else gsap.to(path,{morphSVG:paths[glyph],duration:.22,overwrite:true});
+  }else icoPlay.textContent=!started?'▶':finished?'↻':paused?'▶':'❚❚';
   bTour.setAttribute('aria-label',!started?'Build starten':finished?'Build erneut starten':paused?'Build fortsetzen':'Build pausieren');
 }
 function updateSoundButton(){
@@ -434,8 +440,10 @@ function finishBuild(){
   setAccent('#fff313');
   setStatus('Fertig');
   history.scrollRestoration='auto';
+  const hudState=motionExtras()&&plugins.Flip?plugins.Flip.getState([...hud.children].filter(el=>el.getClientRects().length)):null;
   bSkip.hidden=true;
   updatePlayIcon();
+  if(hudState)plugins.Flip.from(hudState,{duration:.4,ease:'power2.inOut',scale:true,absolute:false});
   sfx.chord();
   runFinale();
   document.dispatchEvent(new Event('portfolio:complete'));
@@ -790,6 +798,35 @@ addEventListener('resize',()=>{
     a.render();
   });
 },{passive:true});
+
+/* ---------- post-build motion: independent of the build timeline ---------- */
+let postContext=null;
+function stopPostMotion(){postContext?.revert();postContext=null}
+function startPostMotion(){
+  if(!motionExtras()||saveData||postContext)return;
+  postContext=gsap.context(()=>{
+    if(plugins.ScrollTrigger){
+      $$('.sec .h,.card .thumb,.newsletter-mark').forEach(el=>{
+        if(el.getBoundingClientRect().top<innerHeight) return;
+        gsap.fromTo(el,{y:12},{y:0,duration:.65,ease:'power2.out',clearProps:'transform',scrollTrigger:{trigger:el,start:'top 92%',once:true}});
+      });
+    }
+    if(!coarse&&matchMedia('(hover: hover)').matches){
+      $$('.card .thumb').forEach(el=>{
+        const art=el.querySelector('svg');if(!art)return;
+        const x=gsap.quickTo(art,'x',{duration:.4,ease:'power3.out'}),y=gsap.quickTo(art,'y',{duration:.4,ease:'power3.out'});
+        const move=e=>{const r=el.getBoundingClientRect();x((e.clientX-r.left-r.width/2)*.035);y((e.clientY-r.top-r.height/2)*.035)};
+        const leave=()=>{x(0);y(0)};
+        el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);
+        // context cleanup is registered explicitly, not via a second animation context
+        postCleanups.push(()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);x.tween.kill();y.tween.kill();gsap.set(art,{clearProps:'transform'})});
+      });
+    }
+  });
+}
+const postCleanups=[];
+document.addEventListener('portfolio:complete',startPostMotion);
+document.addEventListener('portfolio:reset',()=>{postCleanups.splice(0).forEach(fn=>fn());stopPostMotion()});
 
 /* ---------- fail-safes + startup ---------- */
 setTimeout(()=>{
